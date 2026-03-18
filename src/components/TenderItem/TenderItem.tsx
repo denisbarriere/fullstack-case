@@ -1,15 +1,21 @@
 import { FaCheck, FaXmark } from "react-icons/fa6"
-import type { PostDecisionStatusRequestBody, Tender } from "../types"
-import { formatCurrency, formatDate } from "../utils/format"
+import type { Tender } from "../../types"
+import { formatCurrency, formatDate } from "../../utils/format"
 import { useCallback } from "react"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { postDecision } from "./TenderItem.service"
 
 type TenderProps = {
-    handleInteraction: (requestBody: PostDecisionStatusRequestBody) => Promise<void>
     position: number
     tender: Tender
 }
 
-const TenderItem: React.FunctionComponent<TenderProps> = ({ handleInteraction, position, tender }) => {
+const TenderItem: React.FunctionComponent<TenderProps> = ({ position, tender }) => {
+    const queryClient = useQueryClient()
+    const { mutate } = useMutation({ mutationFn: postDecision, onSettled: () => {
+        queryClient.invalidateQueries({ queryKey: ['tenders'] })
+    }})
+
     const { 
         buyerName, 
         cpvs, 
@@ -24,11 +30,11 @@ const TenderItem: React.FunctionComponent<TenderProps> = ({ handleInteraction, p
     } = tender
 
     const analyze = useCallback(() => {
-        handleInteraction({ decisionStatus: 'TO_ANALYZE', tenderId })
+        mutate({ decisionStatus: 'TO_ANALYZE', tenderId })
     }, [tenderId])
 
     const reject = useCallback(() => {
-        handleInteraction({ decisionStatus: 'REJECTED', tenderId })
+        mutate({ decisionStatus: 'REJECTED', tenderId })
     }, [tenderId])
 
     return (

@@ -1,5 +1,5 @@
-import './App.css'
-import { TendersList } from './components/TendersList'
+ import './App.css'
+import { TendersList } from './components/TendersList/TendersList'
 
 function App() {
   return (
