@@ -1,0 +1,1 @@
+export const TENDERS_LIMIT = 10
